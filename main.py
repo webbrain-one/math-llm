@@ -15,30 +15,14 @@ def check_coq(coq: str) -> Tuple[str, bool]:
     """Check if the coq proof is correct."""
     coqtop.reset()
 
-    output = ""
-    success = True
-    # Execute the coq script line by line
-    for line in coq.split("\n"):
-        if line == "":
-            continue
-        # If the line starts with a coq comment,  skip it
-        if line[0] == "(":
-            continue
+    # Execute the coq script all at once to avoid hanging on multi-line commands
+    output_lines = coqtop.send(coq)
+    output = "\n".join(output_lines)
 
-        # Execute the line
-        output = coqtop.send(line)
-        output = "\n".join(output)
+    print("\033[93m" + "> " + coq + "\033[0m")
+    print("\033[93m" + output + "\033[0m")
 
-        # Print the result of executing the coq script in yellow
-        print("\033[93m" + "> " + line + "\033[0m")
-        print("\033[93m" + output + "\033[0m")
-
-        # Check for Error
-        if "Error" in output:
-            print(">>> FOUND ERROR <<<")
-            success = False
-            break
-
+    success = "Error" not in output
     return output, success
 
 
